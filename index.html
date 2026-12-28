@@ -1,0 +1,23 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ogames</title>
+<style>body{font-family:-apple-system,sans-serif;background:#fffdf9;color:#5b3418;max-width:420px;margin:auto;padding:20px}input,button{width:100%;box-sizing:border-box;padding:14px;margin-top:10px;border-radius:14px;border:1.5px solid #e3cfb6;font-size:16px}button{background:#5b3418;color:#fff;border:0;font-weight:600}#out{background:#f4e8d8;padding:14px;border-radius:14px;margin-top:14px;overflow-wrap:anywhere}</style></head><body>
+<h2>Tes Login Firebase</h2>
+<input id="key" placeholder="Web API Key">
+<input id="user" placeholder="Username (contoh: tes123)" autocapitalize="off">
+<input id="pass" type="password" placeholder="Password (minimal 6)">
+<button onclick="go('signUp')">Daftar</button><button onclick="go('signInWithPassword')">Masuk</button>
+<div id="out">Hasil muncul di sini.</div>
+<script>
+const $=i=>document.getElementById(i);
+const PESAN={EMAIL_EXISTS:"Username sudah dipakai. Tekan Masuk.",INVALID_LOGIN_CREDENTIALS:"Username atau password salah.",OPERATION_NOT_ALLOWED:"Email/Password belum di-Enable di Firebase.",CONFIGURATION_NOT_FOUND:"Authentication belum diaktifkan. Tekan Get started di Firebase.",INVALID_EMAIL:"Username tidak boleh pakai spasi atau simbol."};
+async function go(aksi){
+ const key=$("key").value.trim(),u=$("user").value.trim().toLowerCase(),p=$("pass").value;
+ if(!key||!u||p.length<6)return $("out").textContent="Isi API key, username, dan password minimal 6.";
+ $("out").textContent="Memproses...";
+ try{
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+aksi+"?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:u+"@igame.app",password:p,returnSecureToken:true})});
+  const d=await r.json();
+  if(r.ok)$("out").textContent="BERHASIL "+(aksi=="signUp"?"daftar":"masuk")+" sebagai "+d.email;
+  else{const m=d.error.message;$("out").textContent=PESAN[m.split(" ")[0]]||(m.includes("API key")?"API key salah, salin ulang.":"Gagal: "+m)}
+ }catch(e){$("out").textContent="Tidak bisa terhubung. Cek internet, lalu buka di Chrome."}
+}
+</script></body></html>
